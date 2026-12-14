@@ -225,7 +225,7 @@ export class ImageService {
       try {
         await this.secret.clear(id)
       } catch (error) {
-        this.logger?.warn?.(`[agnes-image-gen] 删除来源 ${id} 的密钥记录失败：${messageOf(error)}`)
+        this.logger?.warn?.(`[dsh-image-gen] 删除来源 ${id} 的密钥记录失败：${messageOf(error)}`)
       }
       return { ok: true, action, id, sources: remaining }
     }
@@ -286,12 +286,28 @@ export class ImageService {
   /** 请求触发的幂等迁移：只在配置里还留着旧字段时做一次。 */
   scheduleMigration() {
     if (this.migrationStarted) return
-    if (!this.settings.baseUrl && !this.settings.legacyApiKey) return
     this.migrationStarted = true
     void this.migrateLegacy().catch((error) => {
       this.migrationStarted = false
-      this.logger?.warn?.(`[agnes-image-gen] 迁移旧版配置失败：${messageOf(error)}`)
+      this.logger?.warn?.(`[dsh-image-gen] 迁移旧版配置失败：${messageOf(error)}`)
     })
+  }
+
+  /**
+   * v0.9.0 改名：把旧命名空间（`agnes-image-gen/*`）的按来源密文搬到新记录名。
+   * 只碰凭据库、不写插件配置，所以激活期也能安全执行；幂等。
+   */
+  async migrateCredentials() {
+    const report = { copied: 0, failed: 0 }
+    for (const source of this.settings.sources ?? []) {
+      try {
+        if (await this.secret.copyLegacyRecord(source.id)) report.copied += 1
+      } catch (error) {
+        report.failed += 1
+        this.logger?.warn?.(`[dsh-image-gen] 迁移来源 ${source.id} 的旧密钥记录失败：${messageOf(error)}`)
+      }
+    }
+    return report
   }
 
   async migrateLegacy() {
@@ -323,6 +339,13 @@ export class ImageService {
       sources: sources.length,
     }
 
+    // 改名前后的密文记录都可能在：先把旧命名空间的搬过来（幂等）。
+    try {
+      report.records = (await this.migrateCredentials()).copied
+    } catch (error) {
+      this.logger?.warn?.(`[dsh-image-gen] 旧密钥记录迁移失败：${messageOf(error)}`)
+    }
+
     if (settings.baseUrl && !settings.sources.length) {
       try {
         const result = await migrateLegacySources({
@@ -336,7 +359,7 @@ export class ImageService {
         report.record = Boolean(result.copied)
         return report
       } catch (error) {
-        this.logger?.warn?.(`[agnes-image-gen] 旧 Base URL 迁移失败：${messageOf(error)}`)
+        this.logger?.warn?.(`[dsh-image-gen] 旧 Base URL 迁移失败：${messageOf(error)}`)
       }
     }
 
@@ -353,7 +376,7 @@ export class ImageService {
           report.cleaned = true
         }
       } catch (error) {
-        this.logger?.warn?.(`[agnes-image-gen] 清理旧 Base URL 失败：${messageOf(error)}`)
+        this.logger?.warn?.(`[dsh-image-gen] 清理旧 Base URL 失败：${messageOf(error)}`)
         report.cleanError = messageOf(error)
       }
     }
@@ -364,7 +387,7 @@ export class ImageService {
     try {
       report.plaintext = await this.secret.migrateLegacyPlaintext(sourceId)
     } catch (error) {
-      this.logger?.warn?.(`[agnes-image-gen] 旧密钥迁移失败：${messageOf(error)}`)
+      this.logger?.warn?.(`[dsh-image-gen] 旧密钥迁移失败：${messageOf(error)}`)
       return report
     }
     if (!report.plaintext) return report
@@ -378,7 +401,7 @@ export class ImageService {
         })
       }
     } catch (error) {
-      this.logger?.warn?.(`[agnes-image-gen] 清理旧明文密钥失败：${messageOf(error)}`)
+      this.logger?.warn?.(`[dsh-image-gen] 清理旧明文密钥失败：${messageOf(error)}`)
     }
     return report
   }
@@ -714,7 +737,7 @@ export class ImageService {
     if (!sources.length) {
       throw new AppError(
         'no-source',
-        '尚未添加 API 来源：请到 设置 → 生图 → API 来源 添加 Base URL 与 Key。',
+        '尚未添加 API 来源：请到 设置 → 画图设置 → API 来源 添加 Base URL 与 Key。',
         409,
       )
     }
@@ -741,7 +764,7 @@ export class ImageService {
     const hit = entries.find((entry) => {
       const id = String(entry?.id ?? '')
       const patchId = String(entry?.patchId ?? '')
-      return id === 'agnes-image-gen' || patchId === 'agnes-image-gen' || id.endsWith(':agnes-image-gen')
+      return id === 'dsh-image-gen' || patchId === 'dsh-image-gen' || id.endsWith(':dsh-image-gen')
     })
     return hit ?? own
   }
@@ -860,7 +883,7 @@ export class ImageService {
         const appError = toAppError(error, 'generate-failed')
         job.state = 'error'
         job.error = { code: appError.code, message: appError.message }
-        this.logger?.warn?.(`[agnes-image-gen] 生成失败：${appError.message}`)
+        this.logger?.warn?.(`[dsh-image-gen] 生成失败：${appError.message}`)
       }
     } finally {
       job.finishedAt = Date.now()

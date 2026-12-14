@@ -1,6 +1,6 @@
-// Agnes 生图插件 · Host 入口
-// 两件事：注册 agent 工具 agnes_image_generate；注册 /agnes-image-gen/* 本地路由给侧栏面板。
-// 配置与密钥都不预置：安装后在「设置 → 生图」里手填，Key 走 Windows DPAPI 加密。
+// 画图插件 · Host 入口
+// 两件事：注册 agent 工具 image_gen；注册 /dsh-image-gen/* 本地路由给侧栏面板。
+// 配置与密钥都不预置：安装后在「设置 → 画图设置」里手填，Key 走 Windows DPAPI 加密。
 
 import { ImageService } from './service.js'
 import { registerHttpRoutes } from './http.js'
@@ -12,6 +12,12 @@ export function apply(ctx, config) {
   const logger = createLogger(ctx)
   const service = new ImageService({ ctx, config: normalizeConfig(config), logger })
 
+  // v0.9.0 改名：旧命名空间（agnes-image-gen/*）的按来源密文搬到新记录名。
+  // 只动凭据库、不写配置，所以激活期执行是安全的；配置字段迁移仍留到请求里。
+  void service.migrateCredentials().catch((error) => {
+    logger.warn?.(`[dsh-image-gen] 旧密钥记录迁移失败：${error instanceof Error ? error.message : String(error)}`)
+  })
+
   ctx.effect(() => {
     const dispose = ctx.tools.register(createTool(service))
     return () => dispose()
@@ -22,7 +28,7 @@ export function apply(ctx, config) {
   ctx.inject(['webServer'], (hostCtx) => {
     const webServer = hostCtx.webServer
     if (!webServer || typeof webServer.register !== 'function') {
-      logger.warn?.('[agnes-image-gen] webServer 不可用：侧栏面板的接口没有注册，Agent 工具仍然可用。')
+      logger.warn?.('[dsh-image-gen] webServer 不可用：侧栏面板的接口没有注册，Agent 工具仍然可用。')
       return () => {}
     }
     return registerHttpRoutes({ webServer, service, logger })
@@ -38,7 +44,7 @@ function createTool(service) {
   return {
     name: TOOL_NAME,
     description:
-      '用 Agnes 图像模型按提示词生成一张图片（也可基于已有图片编辑或合成）。调用前需要用户在 设置 → 生图 里添加至少一个 API 来源（Base URL + API Key）。一次调用只生成一张；要出多张就多次调用。图片会显示在对话里，并按配置落盘到输出目录。',
+      '用 Agnes 图像模型按提示词生成一张图片（也可基于已有图片编辑或合成）。调用前需要用户在 设置 → 画图设置 里添加至少一个 API 来源（Base URL + API Key）。一次调用只生成一张；要出多张就多次调用。图片会显示在对话里，并按配置落盘到输出目录。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -51,7 +57,7 @@ function createTool(service) {
         source: {
           type: 'string',
           description:
-            '用哪个 API 来源（设置 → 生图 → API 来源 里的名称或 id）。不填就用默认来源；用户只说「画一张」时不要猜，留空。',
+            '用哪个 API 来源（设置 → 画图设置 → API 来源 里的名称或 id）。不填就用默认来源；用户只说「画一张」时不要猜，留空。',
         },
         model: {
           type: 'string',
@@ -196,7 +202,7 @@ function compact(value) {
 function createLogger(ctx) {
   try {
     if (typeof ctx.logger === 'function') {
-      const scoped = ctx.logger('agnes-image-gen')
+      const scoped = ctx.logger('dsh-image-gen')
       if (scoped && typeof scoped.warn === 'function') return scoped
     }
     if (ctx.logger && typeof ctx.logger.warn === 'function') return ctx.logger

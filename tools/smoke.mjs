@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Agnes 生图 API 冒烟测试：不经过 DSH，直接验证 key / 请求体 / 响应形态 / 落盘。
+// 画图 API 冒烟测试：不经过 DSH，直接验证 key / 请求体 / 响应形态 / 落盘。
 //
 // 用法（PowerShell，key 走环境变量，不要写进仓库）：
-//   $env:AGNES_API_KEY='sk-…'
+//   $env:DSH_IMG_API_KEY='sk-…'
 //   node .\tools\smoke.mjs "一只橘猫坐在窗台上，水彩"
 //
-// 可选环境变量：AGNES_BASE_URL、AGNES_MODEL、AGNES_SIZE、AGNES_RATIO、AGNES_OUTPUT_DIR。
+// 可选环境变量：DSH_IMG_BASE_URL、DSH_IMG_MODEL、DSH_IMG_SIZE、DSH_IMG_RATIO、DSH_IMG_OUTPUT_DIR。
 // 产物写进项目的 outputs/（该目录不进 git，也不进台账的文件级扫描）。
 
 import path from 'node:path'
@@ -15,17 +15,17 @@ import { resolveOutputDir, saveImageFile, timestampName } from '../files.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const projectDir = path.dirname(here)
-const apiKey = process.env.AGNES_API_KEY
+const apiKey = process.env.DSH_IMG_API_KEY
 if (!apiKey || !apiKey.trim()) {
-  console.error('缺少 AGNES_API_KEY 环境变量。')
+  console.error('缺少 DSH_IMG_API_KEY 环境变量。')
   process.exit(1)
 }
 
 const prompt = process.argv[2] || '一只橘猫坐在窗台上，水彩风格，柔和晨光'
-const baseUrl = process.env.AGNES_BASE_URL || 'https://api.agnes-ai.cn/v1'
-const model = process.env.AGNES_MODEL || 'agnes-image-2.5-flash'
-const size = process.env.AGNES_SIZE || '1K'
-const ratio = process.env.AGNES_RATIO || '1:1'
+const baseUrl = process.env.DSH_IMG_BASE_URL || 'https://api.agnes-ai.cn/v1'
+const model = process.env.DSH_IMG_MODEL || 'agnes-image-2.5-flash'
+const size = process.env.DSH_IMG_SIZE || '1K'
+const ratio = process.env.DSH_IMG_RATIO || '1:1'
 
 const started = Date.now()
 const generated = await generateImage({
@@ -35,7 +35,7 @@ const generated = await generateImage({
   timeoutMs: 300000,
 })
 const target = await saveImageFile({
-  dir: resolveOutputDir(process.env.AGNES_OUTPUT_DIR || path.join(projectDir, 'outputs')),
+  dir: resolveOutputDir(process.env.DSH_IMG_OUTPUT_DIR || path.join(projectDir, 'outputs')),
   baseName: `smoke-${timestampName()}`,
   mediaType: generated.mediaType,
   bytes: generated.bytes,

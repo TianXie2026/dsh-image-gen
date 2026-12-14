@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// 路由冒烟：对着正在运行的 DSH Web 服务打一圈 /agnes-image-gen/*。
+// 路由冒烟：对着正在运行的 DSH Web 服务打一圈 /dsh-image-gen/*。
 // 用法：
 //   node tools/route-smoke.mjs                          # 只读检查 + 守卫分支
 //   node tools/route-smoke.mjs --base-url=... --key=...  # 建一个来源、存 Key、测连接
 //   node tools/route-smoke.mjs --generate --base-url=... --key=...
 //   node tools/route-smoke.mjs --generate --skip-optimize
-// 环境变量：AGNES_ROUTE_ORIGIN 覆盖地址（默认 http://127.0.0.1:56414）；
-//           AGNES_API_KEY 作为 --key 的替代；AGNES_SOURCE_ID 指定已有来源。
+// 环境变量：DSH_IMG_ROUTE_ORIGIN 覆盖地址（默认 http://127.0.0.1:56414）；
+//           DSH_IMG_API_KEY 作为 --key 的替代；DSH_IMG_SOURCE_ID 指定已有来源。
 
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-const origin = (process.env.AGNES_ROUTE_ORIGIN || 'http://127.0.0.1:56414').replace(/\/+$/, '')
-const prefix = `${origin}/agnes-image-gen`
+const origin = (process.env.DSH_IMG_ROUTE_ORIGIN || 'http://127.0.0.1:56414').replace(/\/+$/, '')
+const prefix = `${origin}/dsh-image-gen`
 
 function argValue(name) {
   const hit = process.argv.slice(2).find((item) => item.startsWith(`--${name}=`))
@@ -26,13 +26,13 @@ const flags = new Set(
     .map((item) => item.slice(2)),
 )
 const baseUrlArg = argValue('base-url')
-const keyArg = argValue('key') || process.env.AGNES_API_KEY
+const keyArg = argValue('key') || process.env.DSH_IMG_API_KEY
 const wantGenerate = flags.has('generate')
 const skipOptimize = flags.has('skip-optimize')
 const wantGuard = !flags.has('no-guard')
 
 let failures = 0
-let sourceId = process.env.AGNES_SOURCE_ID
+let sourceId = process.env.DSH_IMG_SOURCE_ID
 
 function ok(name, extra) {
   console.log(`ok   ${name}${extra ? ` — ${extra}` : ''}`)

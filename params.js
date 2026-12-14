@@ -4,9 +4,9 @@
 
 import { randomBytes } from 'node:crypto'
 
-export const VERSION = '0.8.1'
-export const TOOL_NAME = 'agnes_image_generate'
-export const ROUTE_PREFIX = '/agnes-image-gen'
+export const VERSION = '0.9.0'
+export const TOOL_NAME = 'image_gen'
+export const ROUTE_PREFIX = '/dsh-image-gen'
 
 export const DEFAULT_MODEL = 'agnes-image-2.5-flash'
 export const MODEL_CHOICES = [
@@ -220,7 +220,7 @@ export function normalizeTimeout(input) {
 
 export function normalizeEnvName(input) {
   const raw = readText(input).toUpperCase()
-  if (!raw) return 'AGNES_API_KEY'
+  if (!raw) return 'DSH_IMG_API_KEY'
   if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(raw)) {
     throw new AppError('bad-env', `环境变量名不合法：${raw}`, 400)
   }
@@ -290,11 +290,16 @@ export function sourceRecordKey(sourceId) {
   if (!isSourceId(sourceId)) {
     throw new AppError('bad-source', `来源 id 不合法：${sourceId || '(空)'}`, 400)
   }
-  return `agnes-image-gen/api-key-${sourceId}`
+  return `dsh-image-gen/api-key-${sourceId}`
 }
 
-/** 旧版单一记录键，只用于迁移。 */
+/** v0.2 时代唯一一把全局记录（旧命名空间），只用于迁移。 */
 export const LEGACY_RECORD_KEY = 'agnes-image-gen/api-key'
+
+/** v0.3–v0.8 的按来源记录（旧命名空间），只用于迁移到新的 `dsh-image-gen/*`。 */
+export function legacySourceRecordKey(sourceId) {
+  return `agnes-image-gen/api-key-${sourceId}`
+}
 
 /** 生效配置（来自 profile 的 patch / override）。baseUrl 未配置时为 undefined。 */
 export function normalizeConfig(config) {

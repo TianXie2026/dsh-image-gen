@@ -1,12 +1,12 @@
 // API Key 的加密存储：Windows DPAPI（当前用户）加密后写进 DSH 凭据库的 record。
 // 为什么不直接存 credentials 的 ref/record 明文：~/.dsh/.credentials.yaml 是明文 YAML
 // （官方 README 明说「file permissions cannot isolate the agent」），所以必须自己加密。
-// 每个 API 来源一把独立记录：agnes-image-gen/api-key-<sourceId>，互不覆盖。
+// 每个 API 来源一把独立记录：dsh-image-gen/api-key-<sourceId>，互不覆盖。
 // 明文只通过 stdin 进入 PowerShell，永不拼进命令行、日志或错误消息。
 
 import { spawn } from 'node:child_process'
 
-import { AppError, LEGACY_RECORD_KEY, sourceRecordKey } from './params.js'
+import { AppError, LEGACY_RECORD_KEY, legacySourceRecordKey, sourceRecordKey } from './params.js'
 
 const SCHEME = 'dpapi-currentuser-v1'
 const POWERSHELL = `${process.env.SystemRoot || 'C:\\Windows'}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`
@@ -187,7 +187,7 @@ export class SecretStore {
         } catch (error) {
           this.unreadable.add(sourceId)
           this.logger?.warn?.(
-            `[agnes-image-gen] 无法解密来源 ${sourceId} 的 API Key：${error instanceof Error ? error.message : String(error)}`,
+            `[dsh-image-gen] 无法解密来源 ${sourceId} 的 API Key：${error instanceof Error ? error.message : String(error)}`,
           )
         }
       }
@@ -208,37 +208,44 @@ export class SecretStore {
 
     throw new AppError(
       'no-key',
-      '该 API 来源还没有保存 API Key：请到 设置 → 生图 → API 来源 里填写。',
+      '该 API 来源还没有保存 API Key：请到 设置 → 画图设置 → API 来源 里填写。',
       409,
     )
   }
 
-  /** 旧版单记录（迁移用）：把密文原样复制到指定来源，再删掉旧记录。 */
+  /**
+   * 旧命名空间的记录（迁移用）：把密文原样复制到指定来源，再删掉旧记录。
+   * v0.3–v0.8 每个来源一条 `agnes-image-gen/api-key-<id>`；v0.2 是唯一一条
+   * `agnes-image-gen/api-key`。两者都试，先按来源、后全局。
+   */
   async copyLegacyRecord(sourceId) {
     const credentials = this.credentials()
     if (!credentials) return false
-    let record
-    try {
-      record = await credentials.readRecord(LEGACY_RECORD_KEY)
-    } catch {
-      record = undefined
+    for (const legacyKey of [legacySourceRecordKey(sourceId), LEGACY_RECORD_KEY]) {
+      let record
+      try {
+        record = await credentials.readRecord(legacyKey)
+      } catch {
+        record = undefined
+      }
+      const cipher = record && record.kind === 'grant' ? record.payload?.cipher : undefined
+      if (typeof cipher !== 'string' || !cipher) continue
+      try {
+        const existing = await credentials.describeRecord(sourceRecordKey(sourceId))
+        if (existing && existing.configured) return false
+      } catch {
+        // 新记录不存在，继续。
+      }
+      await credentials.modifyRecord(sourceRecordKey(sourceId), async () => ({ kind: 'grant', payload: record.payload }))
+      try {
+        await credentials.deleteRecord(legacyKey)
+      } catch {
+        // 旧记录删不掉不影响新记录可用。
+      }
+      this.invalidate(sourceId)
+      return true
     }
-    const cipher = record && record.kind === 'grant' ? record.payload?.cipher : undefined
-    if (typeof cipher !== 'string' || !cipher) return false
-    try {
-      const existing = await credentials.describeRecord(sourceRecordKey(sourceId))
-      if (existing && existing.configured) return false
-    } catch {
-      // 新记录不存在，继续。
-    }
-    await credentials.modifyRecord(sourceRecordKey(sourceId), async () => ({ kind: 'grant', payload: record.payload }))
-    try {
-      await credentials.deleteRecord(LEGACY_RECORD_KEY)
-    } catch {
-      // 旧记录删不掉不影响新记录可用。
-    }
-    this.invalidate(sourceId)
-    return true
+    return false
   }
 
   /** 旧版明文 Key（配置里的 apiKey）迁到指定来源。 */

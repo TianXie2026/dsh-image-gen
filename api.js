@@ -166,10 +166,10 @@ function composeSignal(timeoutMs, outer) {
 
 function requestError(error, timeoutMs) {
   const name = error?.name
-  if (name === 'TimeoutError') return new Error(`Agnes 生图请求超时（${timeoutMs} ms）。可以调大配置项 timeoutMs，或减少一次请求的复杂度。`)
-  if (name === 'AbortError') return new Error('Agnes 生图请求已取消。')
+  if (name === 'TimeoutError') return new Error(`画图请求超时（${timeoutMs} ms）。可以调大配置项 timeoutMs，或减少一次请求的复杂度。`)
+  if (name === 'AbortError') return new Error('画图请求已取消。')
   const message = error instanceof Error ? error.message : String(error)
-  return new Error(`Agnes 生图请求失败：${clip(message, 300)}`)
+  return new Error(`画图请求失败：${clip(message, 300)}`)
 }
 
 function decodeInlineImage(value) {

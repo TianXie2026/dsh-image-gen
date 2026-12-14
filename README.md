@@ -1,8 +1,8 @@
 <div align="center">
 
-# 生图 · agnes-image-gen
+# 画图 · dsh-image-gen
 
-**给 DeepSeek Harness 的第三方生图插件** — 侧栏「生图」双页面板 + 多 API 来源 + DPAPI 加密密钥 + 对话工具
+**给 DeepSeek Harness 的第三方画图插件** — 侧栏「画图」双页面板 + 多 API 来源 + DPAPI 加密密钥 + 对话工具
 
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 [![Version](https://img.shields.io/github/v/release/TianXie2026/agnes-image-gen?label=version&color=blue)](https://github.com/TianXie2026/agnes-image-gen/releases)
@@ -20,9 +20,9 @@
 
 ## 它是什么
 
-把「生图」搬进 DSH 侧边栏：左边写提示词、选来源/模型/尺寸/比例，右边直接看大图；生成过的图自动进「图库」，按日期分组、可多选、可批量删除、可一键送回参考图。也可以直接在对话里让 Agent 画。
+把「画图」搬进 DSH 侧边栏：左边写提示词、选来源/模型/尺寸/比例，右边直接看大图；生成过的图自动进「图库」，按日期分组、可多选、可批量删除、可一键送回参考图。也可以直接在对话里让 Agent 画。
 
-不预置任何 API 地址和密钥——装好后在 **设置 → 生图** 里添加你自己的来源（OpenAI 兼容的图片 API，例如 Agnes）。
+不预置任何 API 地址和密钥——装好后在 **设置 → 画图设置** 里添加你自己的来源（OpenAI 兼容的图片 API，例如 Agnes）。
 
 ## 功能一览
 
@@ -35,7 +35,7 @@
 | 🔐 **多来源 + 加密密钥** | 一个或多个 Base URL + Key，按名称切换；Key 用 Windows DPAPI 加密，配置里只有变量名 |
 | ✨ **提示词优化** | 一键让同一来源的对话模型改写提示词，可撤销 |
 | 📝 **图片元数据** | 每张图旁写同名 `.json`（提示词、模型、尺寸、比例、来源、耗时、体积），删图一起删 |
-| 💬 **对话工具** | `agnes_image_generate`，结果在会话里显示缩略图 + 参数行，也能作为图生图输入 |
+| 💬 **对话工具** | `image_gen`，结果在会话里显示缩略图 + 参数行，也能作为图生图输入 |
 | 🌓 **细节** | 中英双语、跟随 DSH 主题、无构建步骤、无遥测 |
 
 ## 系统要求
@@ -69,29 +69,29 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 <summary><b>B. 下载 ZIP 解压后安装</b></summary>
 
 1. 打开 <https://github.com/TianXie2026/agnes-image-gen> → `Code` → `Download ZIP`。
-2. 解压到任意目录（例如 `D:\plugins\agnes-image-gen`）。
-3. `plugin_manager install_bundle, target = D:\plugins\agnes-image-gen`（必须是**解压后的绝对路径**，且目录里直接有 `package.json`）。
+2. 解压到任意目录（例如 `D:\plugins\dsh-image-gen`）。
+3. `plugin_manager install_bundle, target = D:\plugins\dsh-image-gen`（必须是**解压后的绝对路径**，且目录里直接有 `package.json`）。
 
 </details>
 
 <details>
 <summary><b>C. 从 Releases 安装（tgz）</b></summary>
 
-1. 到 [Releases](https://github.com/TianXie2026/agnes-image-gen/releases) 下载最新的 `agnes-image-gen-0.8.1.tgz`。
+1. 到 [Releases](https://github.com/TianXie2026/agnes-image-gen/releases) 下载最新的 `dsh-image-gen-0.9.0.tgz`。
 2. `plugin_manager install_bundle, target = <tgz 的绝对路径>`。
 
 </details>
 
 ### 安装后核对
 
-- `plugin_manager list_plugins`：能看到生图插件且为 enabled（显示名 **Agnes 生图**）。
-- 刷新页面后，左侧栏出现「生图」。
-- 设置里出现「生图」一节。
+- `plugin_manager list_plugins`：能看到画图插件且为 enabled（显示名 **画图**）。
+- 刷新页面后，左侧栏出现「画图」。
+- 设置里出现「画图设置」一节。
 
 ## 快速开始（3 步）
 
-1. **加来源**：设置 → 生图 →「API 来源」→ 添加来源，填名称、Base URL、API Key，保存后点「测试连接」。
-2. **试画一张**：侧栏「生图」→ 画图页，写提示词，按 `Ctrl/Cmd + Enter`。
+1. **加来源**：设置 → 画图设置 →「API 来源」→ 添加来源，填名称、Base URL、API Key，保存后点「测试连接」。
+2. **试画一张**：侧栏「画图」→ 画图页，写提示词，按 `Ctrl/Cmd + Enter`。
 3. **回头找图**：切到「图库」，按日期分组浏览；点开可放大、下载、复制提示词。
 
 > Base URL 要带版本段，例如 `https://api.agnes-ai.cn/v1`（插件会自己拼 `/images/generations`、`/models`、`/chat/completions`）。
@@ -119,9 +119,9 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 
 ### 对话
 
-直接说「画一张…」，Agent 会调用 `agnes_image_generate`：
+直接说「画一张…」，Agent 会调用 `image_gen`：
 
-> 用 agnes_image_generate 画一张 16:9 的 2K 图：夜晚的江边城市天际线，长曝光
+> 用 image_gen 画一张 16:9 的 2K 图：夜晚的江边城市天际线，长曝光
 
 | 参数 | 类型 | 说明 |
 |---|---|---|
@@ -148,31 +148,31 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 | `defaultSize` | `2K` | 同上 |
 | `defaultRatio` | `1:1` | 同上 |
 | `optimizeModel` | `agnes-3.0-flash` | 提示词优化模型 |
-| `outputDir` | 自动：空闲最大的非 C 盘 `\Pictures\agnes-image`（只有 C 盘时 `~\Pictures\agnes-image`） | 落盘目录（绝对路径） |
+| `outputDir` | 自动：空闲最大的非 C 盘 `\Pictures\dsh-image-gen`（只有 C 盘时 `~\Pictures\dsh-image-gen`） | 落盘目录（绝对路径） |
 | `timeoutMs` | `300000` | 30–600 秒 |
-| `apiKeyEnv` | `AGNES_API_KEY` | 默认来源没有存储密钥时回退到该环境变量 |
+| `apiKeyEnv` | `DSH_IMG_API_KEY` | 默认来源没有存储密钥时回退到该环境变量 |
 
 </details>
 
 ## 输出目录
 
-- 默认放在**非 C 盘**：D–Z 里空闲最大的盘 → `<盘>:\Pictures\agnes-image`；只有 C 盘时回落到 `~\Pictures\agnes-image`。
-- 文件名 `agnes-YYYYMMDD-HHmmss-xxxxxx.png`，重名自动加 `-2`。
+- 默认放在**非 C 盘**：D–Z 里空闲最大的盘 → `<盘>:\Pictures\dsh-image-gen`；只有 C 盘时回落到 `~\Pictures\dsh-image-gen`。
+- 文件名 `img-YYYYMMDD-HHmmss-xxxxxx.png`，重名自动加 `-2`。
 - 设置页可改目录（「选择…」调系统文件夹框），并显示当前生效目录与默认目录的空闲空间。
 - 参考图存在输出目录下的 `.refs\`（`ref-*.png`），7 天后在下次上传时清理，不进图库。
 
 ## 密钥与安全边界
 
-- 每个来源一条凭据记录 `agnes-image-gen/api-key-<sourceId>`；明文**永不**进入插件配置。
+- 每个来源一条凭据记录 `dsh-image-gen/api-key-<sourceId>`；明文**永不**进入插件配置。
 - 加密：`[System.Security.Cryptography.ProtectedData]::Protect(…, CurrentUser)`；密文（base64，`AQAAANCMnd8…` 开头）存为 `kind: grant` 记录的 payload。解密后按来源缓存 10 分钟。
 - 换 Windows 用户或换机器后无法解密，需要重填 Key。DSH 凭据库本身是明文 YAML，保密性来自 DPAPI 而非文件权限。
-- 面板走本机路由 `/agnes-image-gen/*`，**未套用** DSH 的会话 cookie 闸门（与 `dsh-pet` 等本地插件一致，桌面端经代理加载时 cookie 不可靠）。路由自行守卫：只接受回环 Host、拒绝 `sec-fetch-site: cross-site`、带 Origin 时必须同源、变更请求必须 `application/json`、body ≤128 KB（`/reference` 放宽到 24 MB）；`/image` 与 `/delete` 限定输出目录内文件（realpath 比对）。这能挡跨站页面，挡不住本机上以你身份运行的恶意程序。
+- 面板走本机路由 `/dsh-image-gen/*`，**未套用** DSH 的会话 cookie 闸门（与 `dsh-pet` 等本地插件一致，桌面端经代理加载时 cookie 不可靠）。路由自行守卫：只接受回环 Host、拒绝 `sec-fetch-site: cross-site`、带 Origin 时必须同源、变更请求必须 `application/json`、body ≤128 KB（`/reference` 放宽到 24 MB）；`/image` 与 `/delete` 限定输出目录内文件（realpath 比对）。这能挡跨站页面，挡不住本机上以你身份运行的恶意程序。
 - 图片与提示词只发往**你自己填的 Base URL**；无遥测、无回传。
 
 <details>
 <summary><b>HTTP 路由（Host 内部接口）</b></summary>
 
-前缀 `/agnes-image-gen`，全部 JSON、`cache-control: no-store`、错误信封 `{ok:false,error:{code,message}}`：
+前缀 `/dsh-image-gen`，全部 JSON、`cache-control: no-store`、错误信封 `{ok:false,error:{code,message}}`：
 
 | 方法 | 路径 | 用途 |
 |---|---|---|
@@ -199,11 +199,11 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 node .\tools\check.mjs
 
 # 2) 路由与守卫冒烟（DSH 已在跑；地址换成当前 Web GUI 的 host:port）
-$env:AGNES_ROUTE_ORIGIN='http://127.0.0.1:<port>'
+$env:DSH_IMG_ROUTE_ORIGIN='http://127.0.0.1:<port>'
 node .\tools\route-smoke.mjs --generate
 
 # 3) 直连上游 API + 落盘（key 走环境变量，不落仓库）
-$env:AGNES_API_KEY='sk-…'
+$env:DSH_IMG_API_KEY='sk-…'
 node .\tools\smoke.mjs "一只橘猫坐在窗台上，水彩"
 
 # 4) 语法检查
@@ -226,11 +226,11 @@ node --check index.js; node --check service.js; node --check http.js; node --che
 
 | 问题 | 处理 |
 |---|---|
-| 装完侧边栏没有「生图」 | 刷新页面；仍没有就关闭再启用插件，或重启 DSH |
-| 提示「还没有可用的 API 来源」 | 设置 → 生图 → API 来源 添加一个，并点「测试连接」 |
+| 装完侧边栏没有「画图」 | 刷新页面；仍没有就关闭再启用插件，或重启 DSH |
+| 提示「还没有可用的 API 来源」 | 设置 → 画图设置 → API 来源 添加一个，并点「测试连接」 |
 | Key 保存失败 | 非 Windows、PowerShell 不可用，或被安全软件拦截 |
 | 生成慢 / 超时 | 大尺寸与复杂提示词更慢；把超时调到 360 秒再试 |
-| 能换别的生图 API 吗 | 兼容 `POST {baseUrl}/images/generations`（返回 `data[0].b64_json` 或 `data[0].url`）与 `GET {baseUrl}/models` 即可；优化需要 OpenAI 兼容 `/chat/completions` |
+| 能换别的画图 API 吗 | 兼容 `POST {baseUrl}/images/generations`（返回 `data[0].b64_json` 或 `data[0].url`）与 `GET {baseUrl}/models` 即可；优化需要 OpenAI 兼容 `/chat/completions` |
 
 ## English (short)
 
@@ -239,10 +239,10 @@ A third-party image-generation plugin for **DeepSeek Harness** (Windows 10/11, D
 - Sidebar panel with **Text → Image** and **Image → Image** (up to 4 reference images, click or drag-drop), plus a date-grouped **Gallery** with multi-select, batch delete and "send to references".
 - Built-in viewer: zoom 0.25×–8×, pan, prev/next, download, copy prompt, open folder.
 - Multiple OpenAI-compatible image API sources; API keys are encrypted with **Windows DPAPI** (never stored in plaintext). Prompt optimization via the same source's `/chat/completions`.
-- Conversation tool `agnes_image_generate` with text-to-image and reference-image editing.
+- Conversation tool `image_gen` with text-to-image and reference-image editing.
 - UI in Chinese and English, follows DSH theme, no telemetry.
 
-Install: `plugin_manager install_bundle` with this repository URL → reload the plugin → refresh the page → add an API source in **Settings → 生图**.
+Install: `plugin_manager install_bundle` with this repository URL → reload the plugin → refresh the page → add an API source in **Settings → Draw settings**.
 
 ## 许可证与免责
 

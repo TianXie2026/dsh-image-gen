@@ -155,7 +155,7 @@ async function handleRequest({ request, response, service, logger }) {
   } catch (error) {
     const appError = error instanceof AppError ? error : undefined
     if (!appError) {
-      logger?.warn?.(`[agnes-image-gen] ${route} 处理失败：${error instanceof Error ? error.message : String(error)}`)
+      logger?.warn?.(`[dsh-image-gen] ${route} 处理失败：${error instanceof Error ? error.message : String(error)}`)
     }
     const status = appError?.status ?? 500
     sendJson(response, status, fail(appError?.code ?? 'internal', appError?.message ?? '插件内部错误。'))

@@ -22,13 +22,13 @@ const MAX_BASE_LENGTH = 64
 const MAX_INPUT_BYTES = 20 * 1024 * 1024
 const HEADER_BYTES = 64 * 1024
 const MAX_HISTORY = 200
-/** 图片旁的元数据文件后缀：agnes-xxx.png → agnes-xxx.png.json。 */
+/** 图片旁的元数据文件后缀：img-xxx.png → img-xxx.png.json。 */
 const META_SUFFIX = '.json'
 /** 元数据格式版本；结构变了就加版本号，旧文件读不出时返回 null。 */
 const META_VERSION = 1
 
 /** 家目录下的兜底位置（没有可用数据盘时使用）。 */
-export const DEFAULT_OUTPUT_DIR = path.join(os.homedir(), 'Pictures', 'agnes-image')
+export const DEFAULT_OUTPUT_DIR = path.join(os.homedir(), 'Pictures', 'dsh-image-gen')
 
 const DEFAULT_DIR_TTL_MS = 5 * 60 * 1000
 let defaultDirCache = null
@@ -49,7 +49,7 @@ export function pickDefaultOutputDir({ drives, homedir }) {
   }
   candidates.sort((a, b) => b.freeBytes - a.freeBytes)
   const base = candidates.length > 0 ? candidates[0].root : homedir || os.homedir()
-  return path.join(base, 'Pictures', 'agnes-image')
+  return path.join(base, 'Pictures', 'dsh-image-gen')
 }
 
 function listDriveRoots() {
@@ -90,7 +90,7 @@ export function defaultOutputDir() {
   }
   const drives = listDriveRoots()
   const dir = pickDefaultOutputDir({ drives, homedir: os.homedir() })
-  const chosen = drives.find((drive) => path.join(drive.root, 'Pictures', 'agnes-image') === dir)
+  const chosen = drives.find((drive) => path.join(drive.root, 'Pictures', 'dsh-image-gen') === dir)
   defaultDirCache = { dir, freeBytes: chosen ? chosen.freeBytes : null, at: now }
   return dir
 }
@@ -117,11 +117,11 @@ export function resolveOutputDir(configDir, overrideDir) {
   return path.resolve(candidate)
 }
 
-/** 默认文件名：agnes-YYYYMMDD-HHmmss-xxxxxx。 */
+/** 默认文件名：img-YYYYMMDD-HHmmss-xxxxxx。 */
 export function timestampName(date = new Date(), random = Math.random) {
   const pad = (value) => String(value).padStart(2, '0')
   const suffix = random().toString(16).slice(2, 8).padEnd(6, '0').slice(0, 6)
-  return `agnes-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}-${suffix}`
+  return `img-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}-${suffix}`
 }
 
 /** 清洗调用方给的文件名（不含扩展名）：去非法字符、Windows 保留名、超长。 */

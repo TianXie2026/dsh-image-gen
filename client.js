@@ -1,24 +1,24 @@
-// Agnes 生图插件 · Client 入口
-// 1) 侧栏「生图」入口 + 主面板（提示词 / 模型 / 尺寸 / 比例 / 结果 / 历史）
+// 画图插件 · Client 入口
+// 1) 侧栏「画图」入口 + 主面板（提示词 / 模型 / 尺寸 / 比例 / 结果 / 历史）
 // 2) 设置页（API Base URL、API Key 加密保存、默认参数、输出目录、诊断）
-// 3) 对话里的工具卡片（agnes_image_generate 的图片展示）
+// 3) 对话里的工具卡片（image_gen 的图片展示）
 // 只 require('react')；样式全部走 --dsw-alias-* 主题变量。
 
 window.__ModuleLoader__.load({
-  id: '@tianxie2026/agnes-image-gen',
+  id: 'dsh-image-gen',
   factory(require) {
     const React = require('react')
     const { createElement: h, useCallback, useEffect, useMemo, useRef, useState } = React
 
-    const PKG = '@tianxie2026/agnes-image-gen'
-    const NS = 'agnes-image-gen'
-    const PANEL_ID = 'agnes-image-gen'
-    const SECTION_ID = 'agnes-image'
-    const ROUTE_PREFIX = '/agnes-image-gen'
+    const PKG = 'dsh-image-gen'
+    const NS = 'dsh-image-gen'
+    const PANEL_ID = 'dsh-image-gen'
+    const SECTION_ID = 'image-gen'
+    const ROUTE_PREFIX = '/dsh-image-gen'
     const MAX_REFERENCES = 4
     const ZOOM_MIN = 0.25
     const ZOOM_MAX = 8
-    const MODE_KEY = 'agnes-image-gen/mode'
+    const MODE_KEY = 'dsh-image-gen/mode'
     const REF_MEDIA = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
     // 本地兜底判断：/models 没给 img2img 标志时按命名猜。
@@ -32,8 +32,9 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------- 文案（内置 zh/en，locale 服务只用来切换）
     const ZH = {
-      nav: '生图',
-      panelTitle: '生图',
+      nav: '画图',
+      panelTitle: '画图',
+      settingsNav: '画图设置',
       panelSubtitle: '输入提示词，选模型与比例。结果会显示在这里，并按设置落盘。',
       statusReady: '已就绪',
       statusUnconfigured: '未完成配置',
@@ -83,8 +84,8 @@ window.__ModuleLoader__.load({
       unavailable: '不可用',
       yes: '有',
       no: '无',
-      settingsTitle: '生图',
-      settingsHint: '这些设置只影响生图插件。密钥用 Windows DPAPI（当前用户）加密后存进 DSH 凭据库。',
+      settingsTitle: '画图设置',
+    settingsHint: '这些设置只影响画图插件。密钥用 Windows DPAPI（当前用户）加密后存进 DSH 凭据库。',
       dpapiNote: '密钥不会以明文写入插件配置或凭据文件。',
       retry: '重试',
       close: '关闭',
@@ -97,7 +98,7 @@ window.__ModuleLoader__.load({
       notSaved: '未落盘（save=false）',
       sourceLabel: '来源',
       defaultSource: '默认',
-      noSources: '还没有 API 来源。先在设置 → 生图 → API 来源 里添加一个。',
+    noSources: '还没有 API 来源。先在设置 → 画图设置 → API 来源 里添加一个。',
       needSourceKey: '这个来源还没有 API Key，去设置里填一下。',
       sourcesTitle: 'API 来源',
       sourcesHint: '可以添加多个 Base URL + Key，生成时选择用哪个；不选就用默认来源。',
@@ -190,8 +191,9 @@ window.__ModuleLoader__.load({
       openFolderFailed: '打开文件夹失败',
     }
     const EN = {
-      nav: 'Image',
-      panelTitle: 'Image generation',
+      nav: 'Draw',
+      panelTitle: 'Draw',
+      settingsNav: 'Draw settings',
       panelSubtitle: 'Describe the image, pick a model and ratio. Results appear here and are saved to disk.',
       statusReady: 'Ready',
       statusUnconfigured: 'Not configured',
@@ -241,7 +243,7 @@ window.__ModuleLoader__.load({
       unavailable: 'unavailable',
       yes: 'yes',
       no: 'no',
-      settingsTitle: 'Image generation',
+      settingsTitle: 'Draw settings',
       settingsHint: 'These settings only affect the image plugin. The key is encrypted with Windows DPAPI (current user) before it is stored.',
       dpapiNote: 'The key is never written to plugin config or credential files in plain text.',
       retry: 'Retry',
@@ -656,34 +658,34 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------- 统一按钮
     // 内联样式没法写 :hover / :focus-visible，所以注入一份命名空间化的样式表；
-    // 选中器全部带 .agnes- 前缀，卸载时整张表移除，不影响宿主 UI。
-    const STYLE_ID = 'agnes-image-gen-ui'
+    // 选中器全部带 .dig- 前缀，卸载时整张表移除，不影响宿主 UI。
+    const STYLE_ID = 'dsh-image-gen-ui'
     const BUTTON_CSS = `
-.agnes-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,filter .15s ease,opacity .15s ease}
-.agnes-btn:hover{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1)}
-.agnes-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.agnes-btn:active{opacity:.9}
-.agnes-btn:disabled,.agnes-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
-.agnes-btn:disabled:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
-.agnes-btn--primary{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
-.agnes-btn--primary:hover{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);filter:brightness(1.06)}
-.agnes-btn--ghost{border-color:var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary)}
-.agnes-btn--danger{border-color:var(--dsw-alias-state-error-primary);background:transparent;color:var(--dsw-alias-state-error-primary)}
-.agnes-btn--danger:hover{border-color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-1)}
-.agnes-btn--danger-solid{border-color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
-.agnes-btn--sm{min-height:26px;padding:0 10px;font-size:12px;border-radius:8px;font-weight:500}
-.agnes-btn--icon{min-height:26px;min-width:26px;padding:0 6px;font-size:12px;font-weight:500}
-.agnes-btn--block{width:100%;justify-content:flex-start}
+.dig-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,filter .15s ease,opacity .15s ease}
+.dig-btn:hover{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1)}
+.dig-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dig-btn:active{opacity:.9}
+.dig-btn:disabled,.dig-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.dig-btn:disabled:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
+.dig-btn--primary{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.dig-btn--primary:hover{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary);filter:brightness(1.06)}
+.dig-btn--ghost{border-color:var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary)}
+.dig-btn--danger{border-color:var(--dsw-alias-state-error-primary);background:transparent;color:var(--dsw-alias-state-error-primary)}
+.dig-btn--danger:hover{border-color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-1)}
+.dig-btn--danger-solid{border-color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
+.dig-btn--sm{min-height:26px;padding:0 10px;font-size:12px;border-radius:8px;font-weight:500}
+.dig-btn--icon{min-height:26px;min-width:26px;padding:0 6px;font-size:12px;font-weight:500}
+.dig-btn--block{width:100%;justify-content:flex-start}
 `
     const VARIANTS = new Set(['primary', 'ghost', 'danger', 'danger-solid'])
 
     function Button({ variant = 'default', size = 'md', block = false, href, download, disabled = false, onClick, title, ariaLabel, ariaSelected, role, buttonRef, style, children }) {
       const className = [
-        'agnes-btn',
-        VARIANTS.has(variant) ? `agnes-btn--${variant}` : '',
-        size === 'sm' ? 'agnes-btn--sm' : '',
-        size === 'icon' ? 'agnes-btn--icon' : '',
-        block ? 'agnes-btn--block' : '',
+        'dig-btn',
+        VARIANTS.has(variant) ? `dig-btn--${variant}` : '',
+        size === 'sm' ? 'dig-btn--sm' : '',
+        size === 'icon' ? 'dig-btn--icon' : '',
+        block ? 'dig-btn--block' : '',
       ]
         .filter(Boolean)
         .join(' ')
@@ -1087,7 +1089,7 @@ window.__ModuleLoader__.load({
             { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
             h(
               Button,
-              { variant: 'primary', block: true, href: src, download: name || 'agnes-image.png' },
+              { variant: 'primary', block: true, href: src, download: name || 'image.png' },
               t('download'),
             ),
             meta?.prompt
@@ -1267,7 +1269,7 @@ window.__ModuleLoader__.load({
     }
 
     // ------------------------------------------------------------- 侧栏主面板（画图 / 图库 两页）
-    const PAGE_KEY = 'agnes-image-gen/page'
+    const PAGE_KEY = 'dsh-image-gen/page'
 
     function PanelShell({ t, pickDirectory }) {
       const [page, setPage] = useState(() => {
@@ -1351,7 +1353,7 @@ window.__ModuleLoader__.load({
         [addReference, go],
       )
 
-      // 图库「发送到参考图」：mode='replace' 时清空原有参考图与提示词，再切回画图页的图生图模式。
+  // 图库「发送到参考图」：mode='replace' 时清空原有参考图与提示词，再切回画图页的图生图模式。
       const sendToReferences = useCallback(
         (items, mode) => {
           const list = Array.isArray(items) ? items : []
@@ -3102,7 +3104,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function AgnesImageCard(props) {
+function ImageGenCard(props) {
       const t = props.t
       const phase = props.phase
       const block = props.block
@@ -3203,8 +3205,8 @@ window.__ModuleLoader__.load({
         ctx.effect(() =>
           ctx.slots.inject('tool.call.toolview', () =>
             ctx.slots.register(
-              { name: 'tool.call.toolview', key: 'agnes_image_generate', locale: NS },
-              (props) => h(AgnesImageCard, { ...props, t }),
+              { name: 'tool.call.toolview', key: 'image_gen', locale: NS },
+        (props) => h(ImageGenCard, { ...props, t }),
             ),
           ),
         )
@@ -3221,9 +3223,16 @@ window.__ModuleLoader__.load({
           () => h(PanelShell, { t, pickDirectory }),
         )
 
-        // 设置 → 生图
+        // 设置 → 画图设置
         ctx.slots.register(
-          { name: 'settings.section', id: SECTION_ID, order: 45, label: () => t('nav'), locale: NS, inject: () => ({ t }) },
+          {
+            name: 'settings.section',
+            id: SECTION_ID,
+            order: 45,
+            label: () => t('settingsNav'),
+            locale: NS,
+            inject: () => ({ t }),
+          },
           () => h(SettingsPage, { t, pickDirectory }),
         )
 

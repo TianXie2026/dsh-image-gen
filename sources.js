@@ -26,7 +26,7 @@ export async function migrateLegacySources({ settings, secret, editor, entryOf, 
   try {
     copied = await secret.copyLegacyRecord(sourceId)
   } catch (error) {
-    logger?.warn?.(`[agnes-image-gen] 旧密钥记录迁移失败：${messageOf(error)}`)
+    logger?.warn?.(`[dsh-image-gen] 旧密钥记录迁移失败：${messageOf(error)}`)
   }
 
   try {

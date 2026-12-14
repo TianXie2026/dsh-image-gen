@@ -34,6 +34,7 @@ import {
   MAX_SOURCES,
   img2imgSupport,
   isSourceId,
+  legacySourceRecordKey,
   nextSourceId,
   normalizeBaseUrl,
   normalizeConfigPatch,
@@ -132,9 +133,9 @@ await test('默认来源解析与密钥记录键', () => {
   assert.equal(resolveDefaultSourceId('src-deadbeef', sources), a)
   assert.equal(resolveDefaultSourceId('', sources), a)
   assert.equal(resolveDefaultSourceId(b, []), undefined)
-  assert.equal(sourceRecordKey(a), `agnes-image-gen/api-key-${a}`)
+  assert.equal(sourceRecordKey(a), `dsh-image-gen/api-key-${a}`)
   assert.equal(sourceRecordKey(a).includes(a), true)
-  assert.equal(sourceRecordKey(a).includes(LEGACY_RECORD_KEY), true)
+  assert.equal(legacySourceRecordKey(a), `agnes-image-gen/api-key-${a}`)
   assert.throws(() => sourceRecordKey('bad'), /id 不合法/)
 })
 
@@ -185,7 +186,7 @@ await test('pickDefaultOutputDir 避开 C 盘并选空闲最大的盘', () => {
     ],
     homedir: 'C:\\Users\\tester',
   })
-  assert.equal(picked, path.join('D:\\', 'Pictures', 'agnes-image'))
+  assert.equal(picked, path.join('D:\\', 'Pictures', 'dsh-image-gen'))
 })
 
 await test('pickDefaultOutputDir 只有 C 盘时回落家目录', () => {
@@ -193,7 +194,7 @@ await test('pickDefaultOutputDir 只有 C 盘时回落家目录', () => {
     drives: [{ root: 'C:\\', freeBytes: 1e12 }],
     homedir: 'C:\\Users\\tester',
   })
-  assert.equal(picked, path.join('C:\\Users\\tester', 'Pictures', 'agnes-image'))
+  assert.equal(picked, path.join('C:\\Users\\tester', 'Pictures', 'dsh-image-gen'))
 })
 
 await test('resolveOutputDir 未配置时走默认目录', () => {
@@ -207,7 +208,7 @@ await test('sanitizeBaseName 清洗非法字符与保留名', () => {
   assert.equal(sanitizeBaseName('a/b:c*?.png'), 'a-b-c')
   assert.equal(sanitizeBaseName('CON'), 'img-CON')
   assert.equal(sanitizeBaseName('   '), '')
-  assert.match(timestampName(), /^agnes-\d{8}-\d{6}-[0-9a-f]{6}$/)
+  assert.match(timestampName(), /^img-\d{8}-\d{6}-[0-9a-f]{6}$/)
 })
 
 await test('readImageSize 读 PNG 头', () => {
