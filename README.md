@@ -10,9 +10,19 @@
 [![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.2--rc.3-4b32c3)](#系统要求)
 [![Stars](https://img.shields.io/github/stars/TianXie2026/dsh-image-gen?style=social)](https://github.com/TianXie2026/dsh-image-gen/stargazers)
 
-<img src="docs/screenshots/sample-lighthouse.png" alt="示例：黄昏海岸灯塔" width="49%"> <img src="docs/screenshots/sample-lamp.png" alt="示例：台灯与旧书" width="49%">
+<img src="docs/screenshots/sample-coast.png" alt="示例：黄昏海岸灯塔" width="49%"> <img src="docs/screenshots/sample-forest.png" alt="示例：雪后松林清晨" width="49%">
 
-<sub>两张示例图都由插件调用 `agnes-image-2.5-flash` 生成，未经后期处理。</sub>
+<sub>两张示例图统一为 1K · 16:9（1312×736），由插件调用 `agnes-image-2.5-flash` 生成，未经后期处理。</sub>
+
+<details>
+<summary>示例图的生成参数</summary>
+
+| 图 | 提示词 | 模型 | 尺寸 | 比例 | 输出 |
+|---|---|---|---|---|---|
+| 黄昏海岸灯塔 | 黄昏时的海岸灯塔，rocky cliffs，海浪拍岸，远处群山剪影，天空橙紫渐变，长曝光海面，电影级风光摄影，细节丰富 | `agnes-image-2.5-flash` | 1K | 16:9 | 1312×736 |
+| 雪后松林清晨 | 雪后的松林清晨，薄雾，第一缕阳光穿过树梢，雪面留下细碎脚印，冷调蓝白色，宁静氛围 | `agnes-image-2.5-flash` | 1K | 16:9 | 1312×736 |
+
+</details>
 
 </div>
 
