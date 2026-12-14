@@ -6,7 +6,7 @@
 ## 系统要求与安装
 
 - Windows 10 / 11 + DeepSeek Harness ≥ `0.2.2-rc.3`；插件是纯 JS bundle，不需要 Node/pnpm，也不需要构建。
-- 安装：把 GitHub 地址（`https://github.com/TianXie2026/agnes-image-gen`）、解压后的绝对目录、或 Releases 里的 `.tgz` 交给 `plugin_manager install_bundle`；装完关闭再启用插件（Host 生效）、刷新页面（Client 生效）。
+- 安装：把 GitHub 地址（`https://github.com/TianXie2026/dsh-image-gen`）、解压后的绝对目录、或 Releases 里的 `.tgz` 交给 `plugin_manager install_bundle`；装完关闭再启用插件（Host 生效）、刷新页面（Client 生效）。
 - 非 Windows 可以加载和使用对话工具，但无法保存 API Key（DPAPI 限制），「打开文件夹」不生效。
 
 ## 它做什么

@@ -8,11 +8,11 @@
   "author": "TianXie2026",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TianXie2026/agnes-image-gen.git"
+    "url": "https://github.com/TianXie2026/dsh-image-gen.git"
   },
-  "homepage": "https://github.com/TianXie2026/agnes-image-gen#readme",
+  "homepage": "https://github.com/TianXie2026/dsh-image-gen#readme",
   "bugs": {
-    "url": "https://github.com/TianXie2026/agnes-image-gen/issues"
+    "url": "https://github.com/TianXie2026/dsh-image-gen/issues"
   },
   "keywords": [
     "dsh",

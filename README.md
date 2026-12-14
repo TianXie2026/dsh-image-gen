@@ -5,10 +5,10 @@
 **给 DeepSeek Harness 的第三方画图插件** — 侧栏「画图」双页面板 + 多 API 来源 + DPAPI 加密密钥 + 对话工具
 
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/TianXie2026/agnes-image-gen?label=version&color=blue)](https://github.com/TianXie2026/agnes-image-gen/releases)
+[![Version](https://img.shields.io/github/v/release/TianXie2026/dsh-image-gen?label=version&color=blue)](https://github.com/TianXie2026/dsh-image-gen/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](#系统要求)
 [![DSH](https://img.shields.io/badge/DSH-%E2%89%A5%200.2.2--rc.3-4b32c3)](#系统要求)
-[![Stars](https://img.shields.io/github/stars/TianXie2026/agnes-image-gen?style=social)](https://github.com/TianXie2026/agnes-image-gen/stargazers)
+[![Stars](https://img.shields.io/github/stars/TianXie2026/dsh-image-gen?style=social)](https://github.com/TianXie2026/dsh-image-gen/stargazers)
 
 <img src="docs/screenshots/sample-lighthouse.png" alt="示例：黄昏海岸灯塔" width="49%"> <img src="docs/screenshots/sample-lamp.png" alt="示例：台灯与旧书" width="49%">
 
@@ -58,7 +58,7 @@
 在 DSH 里让 Agent 或插件管理器执行：
 
 ```text
-plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-image-gen
+plugin_manager install_bundle, target = https://github.com/TianXie2026/dsh-image-gen
 ```
 
 `install_bundle` 支持 npm 包名、git 地址、tarball、本机绝对路径；相对路径会被拒绝。
@@ -68,7 +68,7 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 <details>
 <summary><b>B. 下载 ZIP 解压后安装</b></summary>
 
-1. 打开 <https://github.com/TianXie2026/agnes-image-gen> → `Code` → `Download ZIP`。
+1. 打开 <https://github.com/TianXie2026/dsh-image-gen> → `Code` → `Download ZIP`。
 2. 解压到任意目录（例如 `D:\plugins\dsh-image-gen`）。
 3. `plugin_manager install_bundle, target = D:\plugins\dsh-image-gen`（必须是**解压后的绝对路径**，且目录里直接有 `package.json`）。
 
@@ -77,7 +77,7 @@ plugin_manager install_bundle, target = https://github.com/TianXie2026/agnes-ima
 <details>
 <summary><b>C. 从 Releases 安装（tgz）</b></summary>
 
-1. 到 [Releases](https://github.com/TianXie2026/agnes-image-gen/releases) 下载最新的 `dsh-image-gen-0.9.0.tgz`。
+1. 到 [Releases](https://github.com/TianXie2026/dsh-image-gen/releases) 下载最新的 `dsh-image-gen-0.9.0.tgz`。
 2. `plugin_manager install_bundle, target = <tgz 的绝对路径>`。
 
 </details>
